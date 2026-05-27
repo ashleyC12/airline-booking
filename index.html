@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyWay — Book Flights</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">✈ SkyWay</div>
+      <nav>
+        <a href="#" class="nav-link active" data-tab="flights">Flights</a>
+        <a href="#" class="nav-link" data-tab="hotels">Hotels</a>
+        <a href="#" class="nav-link" data-tab="members">Members</a>
+      </nav>
+      <button class="btn-outline" id="signInBtn">Sign In</button>
+      <div class="user-chip" id="userChip" style="display:none">
+        <div class="user-avatar" id="userAvatar"></div>
+        <div class="user-meta">
+          <span class="user-name" id="userName"></span>
+          <span class="tier-badge" id="userTierBadge"></span>
+        </div>
+        <button class="user-signout" id="signOutBtn">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-promo-badge">✈ Summer Sale — Up to 40% off select routes</div>
+      <h1>Where are you flying to?</h1>
+      <p>Search hundreds of airlines for the best prices.</p>
+
+      <div class="hero-destinations">
+        <span class="dest-label">Popular:</span>
+        <button class="dest-tag" data-from="JFK" data-to="LHR">🇬🇧 London</button>
+        <button class="dest-tag" data-from="JFK" data-to="CDG">🇫🇷 Paris</button>
+        <button class="dest-tag" data-from="LAX" data-to="NRT">🇯🇵 Tokyo</button>
+        <button class="dest-tag" data-from="LAX" data-to="SYD">🇦🇺 Sydney</button>
+        <button class="dest-tag" data-from="JFK" data-to="DXB">🇦🇪 Dubai</button>
+      </div>
+
+      <div class="search-card">
+        <div class="trip-tabs">
+          <button class="tab active" data-tab="roundtrip">Round Trip</button>
+          <button class="tab" data-tab="oneway">One Way</button>
+        </div>
+
+        <div class="search-fields">
+          <div class="field">
+            <label>From</label>
+            <select id="from">
+              <option value="JFK">New York (JFK)</option>
+              <option value="LAX">Los Angeles (LAX)</option>
+              <option value="ORD">Chicago (ORD)</option>
+              <option value="MIA">Miami (MIA)</option>
+              <option value="SFO">San Francisco (SFO)</option>
+            </select>
+          </div>
+
+          <button class="swap-btn" id="swapBtn" title="Swap airports">⇄</button>
+
+          <div class="field">
+            <label>To</label>
+            <select id="to">
+              <option value="LHR">London (LHR)</option>
+              <option value="CDG">Paris (CDG)</option>
+              <option value="DXB">Dubai (DXB)</option>
+              <option value="NRT">Tokyo (NRT)</option>
+              <option value="SYD">Sydney (SYD)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Depart</label>
+            <input type="date" id="depart" />
+          </div>
+
+          <div class="field return-field">
+            <label>Return</label>
+            <input type="date" id="return" />
+          </div>
+
+          <div class="field field-small">
+            <label>Passengers</label>
+            <select id="passengers">
+              <option value="1">1 Adult</option>
+              <option value="2">2 Adults</option>
+              <option value="3">3 Adults</option>
+              <option value="4">4 Adults</option>
+            </select>
+          </div>
+
+          <button class="btn-primary search-btn" id="searchBtn">Search Flights</button>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Destinations</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">2M+</span><span class="stat-label">Travellers</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">200+</span><span class="stat-label">Airlines</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Support</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMBERS SECTION -->
+  <section class="members-section" id="membersSection" style="display:none">
+    <div class="members-inner">
+
+      <!-- Gate: not signed in -->
+      <div class="members-gate" id="membersGate">
+        <div class="gate-icon">✦</div>
+        <h2>SkyWay Members Club</h2>
+        <p>Sign in to view your points balance, frequent flyer status and exclusive member offers.</p>
+        <button class="btn-primary gate-signin-btn" onclick="openSignIn()">Sign In to Continue</button>
+        <div class="gate-tiers">
+          <div class="gate-tier"><span class="tier-badge tier-bronze">BRONZE</span><p>Member fares &amp; bonus miles</p></div>
+          <div class="gate-tier"><span class="tier-badge tier-silver">SILVER</span><p>8% discount &amp; priority check-in</p></div>
+          <div class="gate-tier"><span class="tier-badge tier-gold">GOLD</span><p>15% off &amp; lounge access</p></div>
+          <div class="gate-tier"><span class="tier-badge tier-dev">DEV</span><p>20% off &amp; all perks unlocked</p></div>
+        </div>
+      </div>
+
+      <!-- Dashboard: signed in -->
+      <div class="members-dash" id="membersDash" style="display:none">
+
+        <div class="member-hero-card" id="memberHeroCard">
+          <div class="member-hero-left">
+            <div class="member-big-avatar" id="memberBigAvatar"></div>
+            <div class="member-hero-info">
+              <div class="member-greeting">Welcome back</div>
+              <div class="member-full-name" id="memberFullName"></div>
+              <span class="tier-badge" id="memberTierBadge2"></span>
+              <div class="member-since" id="memberSince"></div>
+            </div>
+          </div>
+          <div class="member-hero-right">
+            <div class="member-points-block">
+              <div class="member-points-num" id="memberPointsNum"></div>
+              <div class="member-points-label">SkyWay Points</div>
+            </div>
+            <div id="tierProgressWrap"></div>
+          </div>
+        </div>
+
+        <div class="member-stats-row" id="memberStatsRow"></div>
+
+        <div class="members-content-grid">
+          <div class="members-col">
+            <h3 class="members-col-title">Special Offers</h3>
+            <div class="offers-grid" id="offersGrid"></div>
+          </div>
+          <div class="members-col">
+            <h3 class="members-col-title">Recent Activity</h3>
+            <div class="activity-list" id="activityList"></div>
+            <h3 class="members-col-title" style="margin-top:28px">Frequent Flyer Status</h3>
+            <div class="ff-card" id="ffCard"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- DEALS CAROUSEL -->
+  <section class="deals-section">
+    <div class="deals-inner">
+      <div class="deals-header">
+        <div>
+          <p class="deals-eyebrow">Featured Deals</p>
+          <h2 class="deals-title">All day, every day, low fares</h2>
+        </div>
+        <div class="carousel-controls">
+          <button class="carousel-btn" id="carouselPrev" aria-label="Previous">&#8592;</button>
+          <button class="carousel-btn" id="carouselNext" aria-label="Next">&#8594;</button>
+        </div>
+      </div>
+
+      <div class="carousel-track-wrap">
+        <div class="carousel-track" id="carouselTrack">
+
+          <div class="deal-card" data-from="JFK" data-to="LHR" data-wiki="Tower_Bridge">
+            <div class="deal-img" style="background-color:#1e3a5f">
+              <div class="deal-city">London</div>
+              <span class="deal-country">Tower Bridge, UK</span>
+            </div>
+            <div class="deal-body">
+              <div class="deal-route">New York → London</div>
+              <div class="deal-meta">Nonstop · 7h 15m</div>
+              <div class="deal-price-row">
+                <div><span class="deal-from">from</span><span class="deal-price">$342</span></div>
+                <button class="deal-cta">Book</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-card" data-from="JFK" data-to="CDG" data-wiki="Eiffel_Tower">
+            <div class="deal-img" style="background-color:#6b2fa0">
+              <div class="deal-city">Paris</div>
+              <span class="deal-country">Eiffel Tower, France</span>
+            </div>
+            <div class="deal-body">
+              <div class="deal-route">New York → Paris</div>
+              <div class="deal-meta">Nonstop · 8h 15m</div>
+              <div class="deal-price-row">
+                <div><span class="deal-from">from</span><span class="deal-price">$398</span></div>
+                <button class="deal-cta">Book</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-card" data-from="LAX" data-to="NRT" data-wiki="Senso-ji">
+            <div class="deal-img" style="background-color:#c0392b">
+              <div class="deal-city">Tokyo</div>
+              <span class="deal-country">Senso-ji Temple, Japan</span>
+            </div>
+            <div class="deal-body">
+              <div class="deal-route">Los Angeles → Tokyo</div>
+              <div class="deal-meta">Nonstop · 11h 30m</div>
+              <div class="deal-price-row">
+                <div><span class="deal-from">from</span><span class="deal-price">$534</span></div>
+                <button class="deal-cta">Book</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-card" data-from="JFK" data-to="DXB" data-wiki="Burj_Khalifa">
+            <div class="deal-img" style="background-color:#b8860b">
+              <div class="deal-city">Dubai</div>
+              <span class="deal-country">Burj Khalifa, UAE</span>
+            </div>
+            <div class="deal-body">
+              <div class="deal-route">New York → Dubai</div>
+              <div class="deal-meta">Nonstop · 12h 30m</div>
+              <div class="deal-price-row">
+                <div><span class="deal-from">from</span><span class="deal-price">$874</span></div>
+                <button class="deal-cta">Book</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-card" data-from="LAX" data-to="SYD" data-wiki="Sydney_Opera_House">
+            <div class="deal-img" style="background-color:#006994">
+              <div class="deal-city">Sydney</div>
+              <span class="deal-country">Opera House, Australia</span>
+            </div>
+            <div class="deal-body">
+              <div class="deal-route">Los Angeles → Sydney</div>
+              <div class="deal-meta">Nonstop · 15h 30m</div>
+              <div class="deal-price-row">
+                <div><span class="deal-from">from</span><span class="deal-price">$1,089</span></div>
+                <button class="deal-cta">Book</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-card" data-from="MIA" data-to="LHR" data-wiki="Big_Ben">
+            <div class="deal-img" style="background-color:#1a3a5c">
+              <div class="deal-city">London</div>
+              <span class="deal-country">Big Ben, UK</span>
+            </div>
+            <div class="deal-body">
+              <div class="deal-route">Miami → London</div>
+              <div class="deal-meta">Nonstop · 9h 45m</div>
+              <div class="deal-price-row">
+                <div><span class="deal-from">from</span><span class="deal-price">$558</span></div>
+                <button class="deal-cta">Book</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-card" data-from="SFO" data-to="LHR" data-wiki="London_Eye">
+            <div class="deal-img" style="background-color:#2c3e7a">
+              <div class="deal-city">London</div>
+              <span class="deal-country">London Eye, UK</span>
+            </div>
+            <div class="deal-body">
+              <div class="deal-route">San Francisco → London</div>
+              <div class="deal-meta">Nonstop · 10h 15m</div>
+              <div class="deal-price-row">
+                <div><span class="deal-from">from</span><span class="deal-price">$671</span></div>
+                <button class="deal-cta">Book</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-card" data-from="ORD" data-to="LHR" data-wiki="Westminster_Bridge">
+            <div class="deal-img" style="background-color:#1a3a5c">
+              <div class="deal-city">London</div>
+              <span class="deal-country">Westminster, UK</span>
+            </div>
+            <div class="deal-body">
+              <div class="deal-route">Chicago → London</div>
+              <div class="deal-meta">Nonstop · 8h 15m</div>
+              <div class="deal-price-row">
+                <div><span class="deal-from">from</span><span class="deal-price">$501</span></div>
+                <button class="deal-cta">Book</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="carousel-dots" id="carouselDots"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="results-section" id="resultsSection" style="display:none">
+    <div class="results-inner">
+      <div class="results-header">
+        <div>
+          <h2 id="resultsTitle"></h2>
+          <p id="resultsSubtitle"></p>
+        </div>
+        <div class="sort-bar">
+          <span>Sort by:</span>
+          <button class="sort-btn active" data-sort="price">Price</button>
+          <button class="sort-btn" data-sort="duration">Duration</button>
+          <button class="sort-btn" data-sort="departure">Departure</button>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <aside class="filters">
+          <h3>Filters</h3>
+          <div class="filter-group">
+            <label class="filter-label">Max Price</label>
+            <input type="range" id="priceFilter" min="200" max="2000" value="2000" />
+            <span id="priceDisplay">Up to $2000</span>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Stops</label>
+            <label><input type="checkbox" value="0" checked id="nonStop" /> Nonstop</label>
+            <label><input type="checkbox" value="1" checked id="oneStop" /> 1 Stop</label>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Airline</label>
+            <div id="airlineFilters"></div>
+          </div>
+        </aside>
+
+        <div class="flight-list" id="flightList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING MODAL -->
+  <div class="modal-overlay" id="modalOverlay" style="display:none">
+    <div class="modal">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="modal-header">
+        <h2>Complete Your Booking</h2>
+        <div class="flight-summary" id="flightSummary"></div>
+      </div>
+      <form class="booking-form" id="bookingForm">
+        <div class="form-section">
+          <h3>Passenger Details</h3>
+          <div class="form-row">
+            <div class="form-field">
+              <label>First Name</label>
+              <input type="text" placeholder="John" required />
+            </div>
+            <div class="form-field">
+              <label>Last Name</label>
+              <input type="text" placeholder="Doe" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label>Email</label>
+              <input type="email" placeholder="john@example.com" required />
+            </div>
+            <div class="form-field">
+              <label>Passport Number</label>
+              <input type="text" placeholder="AB1234567" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Payment</h3>
+          <div class="form-field">
+            <label>Card Number</label>
+            <input type="text" placeholder="4242 4242 4242 4242" maxlength="19" id="cardNumber" required />
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label>Expiry</label>
+              <input type="text" placeholder="MM/YY" maxlength="5" required />
+            </div>
+            <div class="form-field">
+              <label>CVV</label>
+              <input type="text" placeholder="123" maxlength="3" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="price-breakdown" id="priceBreakdown"></div>
+        <button type="submit" class="btn-primary full-width">Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="successOverlay" style="display:none">
+    <div class="modal modal-success">
+      <div class="success-icon">✓</div>
+      <h2>Booking Confirmed!</h2>
+      <p id="successDetails"></p>
+      <p class="booking-ref">Booking Reference: <strong id="bookingRef"></strong></p>
+      <button class="btn-primary" id="successClose">Back to Search</button>
+    </div>
+  </div>
+
+  <!-- SIGN-IN MODAL -->
+  <div class="modal-overlay" id="signInOverlay" style="display:none">
+    <div class="modal modal-signin">
+      <button class="modal-close" id="signInClose">✕</button>
+      <div class="signin-header">
+        <div class="signin-logo">✈ SkyWay</div>
+        <h2>Welcome back</h2>
+        <p>Sign in to access member fares and benefits</p>
+      </div>
+      <form id="signInForm">
+        <div class="form-field">
+          <label>Email</label>
+          <input type="email" id="siEmail" placeholder="email@example.com" autocomplete="email" />
+        </div>
+        <div class="form-field">
+          <label>Password</label>
+          <input type="password" id="siPassword" placeholder="Password" autocomplete="current-password" />
+        </div>
+        <div class="si-error" id="siError">Incorrect email or password.</div>
+        <button type="submit" class="btn-primary full-width">Sign In</button>
+      </form>
+
+      <div class="demo-accounts">
+        <div class="demo-title">Demo accounts — click to fill</div>
+        <div class="demo-grid">
+          <div class="demo-card" data-email="dev@skyway.com" data-pass="dev123">
+            <span class="tier-badge tier-dev">DEV</span>
+            <div class="demo-info">
+              <div class="demo-name">Developer</div>
+              <div class="demo-cred">dev@skyway.com · dev123</div>
+            </div>
+          </div>
+          <div class="demo-card" data-email="gold@skyway.com" data-pass="gold123">
+            <span class="tier-badge tier-gold">GOLD</span>
+            <div class="demo-info">
+              <div class="demo-name">Gold Member</div>
+              <div class="demo-cred">gold@skyway.com · gold123</div>
+            </div>
+          </div>
+          <div class="demo-card" data-email="silver@skyway.com" data-pass="silver123">
+            <span class="tier-badge tier-silver">SILVER</span>
+            <div class="demo-info">
+              <div class="demo-name">Silver Member</div>
+              <div class="demo-cred">silver@skyway.com · silver123</div>
+            </div>
+          </div>
+          <div class="demo-card" data-email="bronze@skyway.com" data-pass="bronze123">
+            <span class="tier-badge tier-bronze">BRONZE</span>
+            <div class="demo-info">
+              <div class="demo-name">Bronze Member</div>
+              <div class="demo-cred">bronze@skyway.com · bronze123</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
