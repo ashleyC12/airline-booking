@@ -1,0 +1,45 @@
+{
+    "login": [
+        {
+            "account": "Developer",
+            "email": "dev@skyway.com",
+            "password": "dev123",
+            "discount": "20%",
+            "perks": [
+                "All features",
+                "no restrictions"
+            ]
+        },
+        {
+            "account": "Gold",
+            "email": "gold@skyway.com",
+            "password": "gold123",
+            "discount": "15%",
+            "perks": [
+                "Lounge access",
+                "priority boarding",
+                "extra baggage"
+            ]
+        },
+        {
+            "account": "Silver",
+            "email": "silver@skyway.com",
+            "password": "silver123",
+            "discount": "8%",
+            "perks": [
+                "Priority check-in",
+                "extra baggage"
+            ]
+        },
+        {
+            "account": "Bronze",
+            "email": "bronze@skyway.com",
+            "password": "bronze123",
+            "discount": "3%",
+            "perks": [
+                "Member fares",
+                "bonus miles"
+            ]
+        }
+    ]
+}

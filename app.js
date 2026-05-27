@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target === document.getElementById('modalOverlay')) closeModal();
   });
 
+  initLaunchDarkly();
   initNav();
   initCarousel();
   loadDealImages();
@@ -114,6 +115,64 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
+
+// ─── LaunchDarkly ────────────────────────────────────────
+const LD_CLIENT_ID = 'sdk-0c656617-b0f8-4313-a4f3-e47c20d5f6d0';
+let ldClient = null;
+let ldFlags = {
+  'summer-sale-banner': true,
+  'deals-carousel':     true,
+  'members-tab':        true,
+  'booking-enabled':    true,
+  'member-discounts':   true,
+};
+
+async function initLaunchDarkly() {
+  const context = { kind: 'user', key: 'anonymous', anonymous: true };
+  ldClient = LDClient.initialize(LD_CLIENT_ID, context);
+
+  try {
+    await ldClient.waitForInitialization(5);
+  } catch (e) {
+    console.warn('LaunchDarkly: using defaults', e);
+    return;
+  }
+
+  readAllFlags();
+  applyFlags();
+
+  ldClient.on('change', changes => {
+    Object.keys(changes).forEach(key => { ldFlags[key] = changes[key].current; });
+    applyFlags();
+    if (currentFlights.length) renderFlights(currentFlights);
+  });
+}
+
+function readAllFlags() {
+  ldFlags['summer-sale-banner'] = ldClient.variation('summer-sale-banner', true);
+  ldFlags['deals-carousel']     = ldClient.variation('deals-carousel',     true);
+  ldFlags['members-tab']        = ldClient.variation('members-tab',        true);
+  ldFlags['booking-enabled']    = ldClient.variation('booking-enabled',    true);
+  ldFlags['member-discounts']   = ldClient.variation('member-discounts',   true);
+}
+
+function applyFlags() {
+  const promoBadge  = document.querySelector('.hero-promo-badge');
+  const dealsEl     = document.querySelector('.deals-section');
+  const membersLink = document.querySelector('[data-tab="members"]');
+
+  if (promoBadge)  promoBadge.style.display  = ldFlags['summer-sale-banner'] ? '' : 'none';
+  if (dealsEl)     dealsEl.style.display      = ldFlags['deals-carousel']     ? '' : 'none';
+  if (membersLink) membersLink.style.display  = ldFlags['members-tab']        ? '' : 'none';
+}
+
+function ldIdentify(user) {
+  if (!ldClient) return;
+  const ctx = user
+    ? { kind: 'user', key: user.email, name: user.name, tier: user.tier }
+    : { kind: 'user', key: 'anonymous', anonymous: true };
+  ldClient.identify(ctx).then(() => { readAllFlags(); applyFlags(); });
+}
 
 // ─── Member Data ─────────────────────────────────────────
 const MEMBER_DATA = {
@@ -404,6 +463,7 @@ function handleSignIn(e) {
   closeSignIn();
   updateHeaderForUser();
   showTierBanner();
+  ldIdentify(currentUser);
   if (currentFlights.length) renderFlights(currentFlights);
   if (document.getElementById('membersSection').style.display !== 'none') renderMemberDashboard();
 }
@@ -413,6 +473,7 @@ function signOut() {
   document.getElementById('signInBtn').style.display = '';
   document.getElementById('userChip').style.display = 'none';
   removeTierBanner();
+  ldIdentify(null);
   if (currentFlights.length) renderFlights(currentFlights);
   if (document.getElementById('membersSection').style.display !== 'none') renderMemberDashboard();
 }
@@ -533,7 +594,7 @@ function applyFilters() {
 
 // ─── Render ──────────────────────────────────────────────
 function discountedPrice(base) {
-  if (!currentUser) return base;
+  if (!currentUser || !ldFlags['member-discounts']) return base;
   return Math.round(base * (1 - currentUser.discount));
 }
 
@@ -598,7 +659,9 @@ function renderFlights(flights) {
         ${hasDiscount ? `<span class="member-discount-badge">${Math.round(currentUser.discount * 100)}% off</span><span class="price-original">$${(base * passengers).toLocaleString()}</span>` : ''}
         <div class="price">$${(disc * passengers).toLocaleString()}</div>
         <div class="per-person">${passengers > 1 ? `$${disc} per person` : 'per person'}</div>
-        <button class="btn-primary book-btn" onclick="openBooking(${f.id})">Select</button>
+        ${ldFlags['booking-enabled']
+          ? `<button class="btn-primary book-btn" onclick="openBooking(${f.id})">Select</button>`
+          : `<button class="btn-primary book-btn" disabled style="opacity:0.45;cursor:not-allowed">Unavailable</button>`}
       </div>
     </div>`;
   }).join('');
