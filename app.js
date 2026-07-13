@@ -119,12 +119,14 @@ document.addEventListener('DOMContentLoaded', () => {
 // ─── LaunchDarkly ────────────────────────────────────────
 const LD_CLIENT_ID = '6a5563d8f57b9e0a7fcd3749';
 let ldClient = null;
+const HERO_DEFAULT_IMAGE = 'https://images.pexels.com/photos/1285625/pexels-photo-1285625.jpeg?auto=compress&cs=tinysrgb&w=1920';
 let ldFlags = {
   'summer-sale-banner': true,
   'deals-carousel':     true,
   'members-tab':        true,
   'booking-enabled':    true,
   'member-discounts':   true,
+  'hero-image':         HERO_DEFAULT_IMAGE,
 };
 
 async function initLaunchDarkly() {
@@ -154,16 +156,19 @@ function readAllFlags() {
   ldFlags['members-tab']        = ldClient.variation('members-tab',        true);
   ldFlags['booking-enabled']    = ldClient.variation('booking-enabled',    true);
   ldFlags['member-discounts']   = ldClient.variation('member-discounts',   true);
+  ldFlags['hero-image']         = ldClient.variation('hero-image',         HERO_DEFAULT_IMAGE);
 }
 
 function applyFlags() {
   const promoBadge  = document.querySelector('.hero-promo-badge');
   const dealsEl     = document.querySelector('.deals-section');
   const membersLink = document.querySelector('[data-tab="members"]');
+  const heroEl      = document.querySelector('.hero');
 
-  if (promoBadge)  promoBadge.style.display  = ldFlags['summer-sale-banner'] ? '' : 'none';
-  if (dealsEl)     dealsEl.style.display      = ldFlags['deals-carousel']     ? '' : 'none';
-  if (membersLink) membersLink.style.display  = ldFlags['members-tab']        ? '' : 'none';
+  if (promoBadge)  promoBadge.style.display       = ldFlags['summer-sale-banner'] ? '' : 'none';
+  if (dealsEl)     dealsEl.style.display           = ldFlags['deals-carousel']     ? '' : 'none';
+  if (membersLink) membersLink.style.display       = ldFlags['members-tab']        ? '' : 'none';
+  if (heroEl)      heroEl.style.backgroundImage    = `url('${ldFlags['hero-image']}')`;
 }
 
 function ldIdentify(user) {
