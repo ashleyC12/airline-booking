@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ─── LaunchDarkly ────────────────────────────────────────
-const LD_CLIENT_ID = '6993e2325d31e509d2efc9de';
+const LD_CLIENT_ID = '6a5563d8f57b9e0a7fcd3749';
 let ldClient = null;
 let ldFlags = {
   'summer-sale-banner': true,
